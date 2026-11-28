@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0d0a24" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="JOJO" />
+    <meta name="description" content="Jojo jumps into his broken video game to beat THE GLITCH and rescue his stuffed animals!" />
+    <!-- This makes the game installable as an app (no app store needed) -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icons/favicon-64.png" />
+    <title>JOJO vs. THE GLITCH</title>
+    <!-- Fun, chunky fonts from Google Fonts. If you're offline the game still works,
+         it just falls back to a normal font. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-Bw-Vngi5.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DKGp0v8n.css">
+  </head>
+  <body>
+    <!-- The 3D game draws into this canvas -->
+    <canvas id="game"></canvas>
+
+    <!-- Everything below is the "UI layer": plain HTML on top of the 3D canvas.
+         ui.js fills these in and shows/hides them. -->
+    <div id="ui">
+      <div id="hud" class="hidden">
+        <div id="hud-left">
+          <div id="hearts"></div>
+          <div id="nugget-count"><span class="nugget-icon"></span><span id="nugget-num">0</span></div>
+        </div>
+        <div id="hud-right">
+          <div id="figurine-slots"></div>
+          <div id="world-name"></div>
+        </div>
+        <div id="power-meter" class="hidden">
+          <div id="power-label">FRY ROCKET</div>
+          <div id="power-bar"><div id="power-fill"></div></div>
+        </div>
+        <div id="boss-bar" class="hidden">
+          <div id="boss-label">THE GLITCH</div>
+          <div id="boss-track"><div id="boss-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- CUTSCENE pieces: black movie bars, the dialog box, big title cards -->
+      <div id="letterbox-top" class="letterbox"></div>
+      <div id="letterbox-bottom" class="letterbox"></div>
+      <div id="dialog" class="hidden">
+        <div id="dialog-name"></div>
+        <div id="dialog-text"></div>
+      </div>
+      <div id="titlecard" class="hidden"></div>
+      <div id="skip-hint" class="hidden"><div id="skip-ring"></div><span id="skip-label">Hold to skip</span></div>
+
+      <div id="prompt" class="hidden"></div>
+      <div id="toast-area"></div>
+      <div id="banner" class="hidden"></div>
+
+      <div id="screen-title" class="screen hidden">
+        <div class="title-left">
+          <div class="title-wrap">
+            <div class="title-small">JOJO</div>
+            <div class="title-line"><span class="title-vs">vs.</span> <span class="title-glitch" data-text="THE GLITCH">THE GLITCH</span></div>
+          </div>
+          <div class="menu" id="title-menu"></div>
+        </div>
+        <div id="title-progress"></div>
+        <div class="hint-bar title-hint"></div>
+      </div>
+
+      <div id="screen-menu" class="screen hidden">
+        <div class="panel">
+          <h2 id="menu-title">Paused</h2>
+          <div id="menu-sub"></div>
+          <div class="menu" id="menu-items"></div>
+        </div>
+        <div class="hint-bar"></div>
+      </div>
+
+      <!-- THE PLANET MAP (pick a world) -->
+      <div id="map-ui" class="hidden">
+        <div class="map-title">Choose a World</div>
+        <button id="map-back" class="map-back" aria-label="Back">✕</button>
+        <button id="map-prev" class="map-arrow left" aria-label="Previous world">‹</button>
+        <button id="map-next" class="map-arrow right" aria-label="Next world">›</button>
+        <div class="map-bottom">
+          <div id="map-card"></div>
+          <button id="map-play"></button>
+        </div>
+        <div class="hint-bar"></div>
+      </div>
+
+      <div id="screen-story" class="screen hidden">
+        <div class="story-card">
+          <div id="story-art"></div>
+          <div id="story-text"></div>
+          <div class="story-next">Press <b>Enter</b> / <b>A</b> ▶</div>
+        </div>
+      </div>
+
+      <div id="screen-results" class="screen hidden">
+        <div class="panel results">
+          <h2 id="results-title">World Fixed!</h2>
+          <div id="results-body"></div>
+          <div class="story-next">Press <b>Enter</b> / <b>A</b> to go home</div>
+        </div>
+      </div>
+
+      <div id="screen-credits" class="screen hidden">
+        <div id="credits-roll"></div>
+      </div>
+
+      <!-- TOUCH CONTROLS (only shown on phones and tablets) -->
+      <div id="touch">
+        <div id="stick-zone"></div>
+        <div id="look-zone"></div>
+        <div id="stick-base"><div id="stick-knob"></div></div>
+        <button class="tbtn" id="tb-pause" aria-label="Pause">II</button>
+        <button class="tbtn" id="tb-action" aria-label="Action">ACT</button>
+        <button class="tbtn" id="tb-pound" aria-label="Ground pound">SLAM</button>
+        <button class="tbtn" id="tb-jump" aria-label="Jump">JUMP</button>
+      </div>
+      <div id="rotate-hint" class="hidden"><div>📱↻</div><b>Turn your phone sideways</b><span>for the best fun! (tap to close)</span></div>
+
+      <div id="fade"></div>
+      <div id="loading">Loading…</div>
+    </div>
+
+  </body>
+</html>

@@ -5,7 +5,7 @@
 //
 //  Change VERSION when you publish a big update (it clears old files).
 // =====================================================================
-const VERSION = 'jojo-v2';
+const VERSION = 'jojo-v3';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
